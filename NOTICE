@@ -1,0 +1,13 @@
+painting-studio-skill
+Copyright 2026 xueshu1984
+
+This repository contains the following third-party work:
+
+- canvas-design/ — Copyright 2026 Anthropic, PBC. Licensed under the Apache
+  License, Version 2.0. See canvas-design/LICENSE.txt for the full text.
+- canvas-design/canvas-fonts/ — font files and their OFL license texts.
+  Each font is licensed under the SIL Open Font License, Version 1.1;
+  see the adjacent *-OFL.txt files for details.
+
+Everything else is original work by the repository author, licensed under
+the Apache License, Version 2.0 (see LICENSE).

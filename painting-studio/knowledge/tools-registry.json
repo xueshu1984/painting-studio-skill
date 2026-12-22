@@ -1,0 +1,65 @@
+{
+  "generated": "2026-12-21 21:11:47",
+  "krita": {
+    "version": "5.3.5",
+    "python_plugins": 20,
+    "plugin_dirs": 20,
+    "bundles": [
+      {
+        "name": "Krita_3_Default_Resources.bundle",
+        "bytes": 16137844,
+        "brushes": 130,
+        "presets": 131
+      },
+      {
+        "name": "Krita_4_Default_Resources.bundle",
+        "bytes": 17454102,
+        "brushes": 80,
+        "presets": 117
+      },
+      {
+        "name": "Krita_Artists_SeExpr_examples.bundle",
+        "bytes": 2211603,
+        "brushes": 1,
+        "presets": 0
+      },
+      {
+        "name": "RGBA_brushes.bundle",
+        "bytes": 1826102,
+        "brushes": 6,
+        "presets": 6
+      }
+    ],
+    "paint_ops": 14
+  },
+  "gimp": {
+    "version": "3.2.6",
+    "plugins": 132,
+    "brushes": 30,
+    "gegl_ops": 46
+  },
+  "mypaint": {
+    "brushes": 196,
+    "brush_groups": 7
+  },
+  "backends": {
+    "mypaint": {
+      "status": "verified",
+      "pressure": "per-point",
+      "snapshots": true,
+      "entry": "scripts/mypaint_native.py"
+    },
+    "gimp": {
+      "status": "verified",
+      "pressure": "none",
+      "snapshots": false,
+      "entry": "scripts/gimp_backend.py"
+    },
+    "krita": {
+      "status": "experimental",
+      "pressure": "unverified",
+      "snapshots": false,
+      "entry": "scripts/krita_backend.py"
+    }
+  }
+}
