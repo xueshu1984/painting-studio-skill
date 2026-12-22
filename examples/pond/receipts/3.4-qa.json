@@ -1,0 +1,28 @@
+{
+  "status": "TECHNICAL_PASS",
+  "source_pixels_locked": true,
+  "reference_underpainting_exact": true,
+  "receipt_output_hash_valid": true,
+  "height_hash_valid": true,
+  "global_changed_fraction": 0.031764,
+  "global_mean_abs_rgb": 0.1208,
+  "regions": {
+    "top": {
+      "mean_abs_rgb": 0.1225,
+      "changed_fraction": 0.032249
+    },
+    "right_middle": {
+      "mean_abs_rgb": 0.1574,
+      "changed_fraction": 0.040647
+    },
+    "open_water": {
+      "mean_abs_rgb": 0.1002,
+      "changed_fraction": 0.025759
+    },
+    "foreground": {
+      "mean_abs_rgb": 0.1213,
+      "changed_fraction": 0.032535
+    }
+  },
+  "artistic_status": "USER_REVIEW_PENDING"
+}

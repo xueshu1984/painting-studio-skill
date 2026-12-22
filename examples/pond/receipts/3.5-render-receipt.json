@@ -1,0 +1,16 @@
+{
+  "version": "Create Studio 3.5 2.5D oil material pass",
+  "source": "examples\\reference.webp",
+  "output": "painting.png",
+  "size": [
+    1155,
+    1536
+  ],
+  "source_sha256": "67ad55c0bf650d2b218a2dab123431c206a1d96ff73cef30d1584af9767c146b",
+  "output_sha256": "24b414ca23d152d2e3e07ef93798c43d950fec173589840dec276421b5f00d8f",
+  "changed_fraction_over_2_levels": 0.37465334145021645,
+  "real_brush": false,
+  "method": "locked albedo + height-derived normals + subtle grazing light + pigment grain",
+  "token_model_calls": 0,
+  "note": "deterministic local render; composition and objects are not regenerated"
+}

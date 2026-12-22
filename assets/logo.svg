@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="painting-studio logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D2A33"/>
+      <stop offset="1" stop-color="#1D5865"/>
+    </linearGradient>
+    <linearGradient id="stroke" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#E7D9B9"/>
+      <stop offset="1" stop-color="#FFF7E7"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B7DCA8"/>
+      <stop offset="1" stop-color="#4C8D69"/>
+    </linearGradient>
+    <mask id="padCut">
+      <rect width="512" height="512" fill="#ffffff"/>
+      <path d="M 348 370 L 474 318 L 410 408 Z" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="208" stroke="#ffffff" stroke-opacity=".08" stroke-width="2" fill="none"/>
+  <circle cx="256" cy="256" r="172" stroke="#ffffff" stroke-opacity=".05" stroke-width="1.5" fill="none"/>
+  <ellipse cx="252" cy="432" rx="150" ry="24" stroke="#ffffff" stroke-opacity=".08" stroke-width="2" fill="none"/>
+
+  <!-- a single broad brush stroke -->
+  <path d="M118 356 C 172 320 206 322 246 282 C 292 236 320 190 396 158"
+        fill="none" stroke="url(#stroke)" stroke-width="48" stroke-linecap="round"/>
+  <path d="M118 356 C 172 320 206 322 246 282 C 292 236 320 190 396 158"
+        fill="none" stroke="#D4A64E" stroke-width="5" stroke-linecap="round" opacity=".45" transform="translate(2 10)"/>
+  <circle cx="396" cy="158" r="24" fill="#FFF7E7"/>
+
+  <!-- lily pad with a notch -->
+  <g>
+    <ellipse cx="330" cy="356" rx="108" ry="62" transform="rotate(-14 330 356)" fill="url(#leaf)" mask="url(#padCut)"/>
+    <path d="M 330 356 L 240 338 M 330 356 L 252 384 M 330 356 L 300 412"
+          stroke="#2D6A53" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- small coral water-lily -->
+  <g transform="translate(342 288)">
+    <g fill="#E98F78">
+      <ellipse cx="0" cy="-22" rx="10" ry="22"/>
+      <ellipse cx="0" cy="-22" rx="10" ry="22" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-22" rx="10" ry="22" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-22" rx="10" ry="22" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-22" rx="10" ry="22" transform="rotate(288)"/>
+    </g>
+    <circle r="9" fill="#F6D77A"/>
+  </g>
+</svg>

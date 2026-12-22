@@ -1,0 +1,29 @@
+{
+  "source_sha256": "f9be0527a5c181e1f1685479030c2717c9e86162131026f95614c49610b6d8d3",
+  "source_dimensions": [
+    1155,
+    1536
+  ],
+  "output_sha256": "4a7743583bff0315bb49f013521db5ddb1c688dc134a8a4a7574f05db6abe312",
+  "height_sha256": "a17794e61b4fa5592b163dbb70568eee585c42e8a080fa859a4f8a9f6522872f",
+  "seed": 340507,
+  "fidelity": 0.86,
+  "clean_social_overlay": false,
+  "removed_overlay_pixels": 0,
+  "changed_pixels": 56351,
+  "changed_fraction": 0.031764,
+  "mean_abs_rgb_change": 0.1208,
+  "p95_abs_rgb_change": 1.0,
+  "stroke_counts": {
+    "water": 3600,
+    "plant": 2200,
+    "flower": 260,
+    "edge": 696
+  },
+  "real_brush": false,
+  "reference_pixels_used_as_underpainting": true,
+  "limitations": "digital directional stroke overlay, not physical oil paint or native brush",
+  "engine_sha256": "17271630eb50a2c1fc90e7ddf6dd50856d808f8a32c1e5716b94c084a6facfc4",
+  "job_sha256": "9a0b4d5b9f5b80da6cb2d816ac0497fb20d8a90de427e199910108b57d8e63c6",
+  "elapsed_seconds": 3.5918
+}

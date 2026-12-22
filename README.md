@@ -1,3 +1,14 @@
+<p align="center">
+  <img src="assets/banner.png" alt="painting-studio-skill banner" width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-1f5e6a"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1f5e6a">
+  <img alt="OpenCode skill" src="https://img.shields.io/badge/OpenCode-skill-d7b36a">
+  <img alt="version 3.5" src="https://img.shields.io/badge/version-3.5-9ccfa5">
+</p>
+
 # painting-studio-skill
 
 OpenCode / agent skills for painting.
@@ -8,6 +19,22 @@ Two skills in one repository:
 |---|---|
 | [`painting-studio/`](painting-studio/SKILL.md) | 专业绘图绘画工作室：真实画笔后端（MyPaint / GIMP / Krita）+ 分层 SVG + 实时画板 + 七阶段流程 + QA；另含 3.4 **reference-faithful** 与 3.5 **reference-25d** 两条参考忠实路线。 |
 | [`canvas-design/`](canvas-design/SKILL.md) | Anthropic 的 canvas-design skill：用设计哲学产出 .png / .pdf 视觉作品（Apache-2.0，随附 30 个 OFL 开源字体）。 |
+
+## 案例 / Showcase
+
+同一张参考图（1155×1536），三种看法：**参考 → 3.4 reference-faithful → 3.5 reference-25d**。
+
+[![Same reference, three ways](assets/showcase/pond-comparison.jpg)](examples/pond/README.md)
+
+- 左：用户提供的参考图 · 中：3.4 锁定 underpainting + 方向性数字油画笔触 · 右：3.5 锁定 albedo + 2.5D 材质。
+- 完整原图与生成图、回执、参数见 [`examples/pond/`](examples/pond/README.md)。
+- `real_brush=false`：两条参考忠实路线都是数字模拟，不是物理油画或原生笔刷。
+
+<p align="center">
+  <img src="assets/showcase/pond-detail-100pct.jpg" alt="100% detail comparison" width="92%">
+</p>
+
+<p align="center"><sub>100% 细节：参考（左） vs 3.5 reference-25d（右） · height map：<a href="assets/showcase/pond-height-3.5.jpg">pond-height-3.5.jpg</a></sub></p>
 
 ## painting-studio 三条路线
 
@@ -46,6 +73,8 @@ Copy-Item -Recurse canvas-design   "$env:USERPROFILE\.config\opencode\skills\can
 ## 目录
 
 ```
+assets/                     logo、banner、social preview、案例展示图
+examples/pond/              原图 + 3.4 / 3.5 生成图 + 回执
 painting-studio/
   SKILL.md                 入口与规则
   references/              技法、媒介、QA、reference-faithful / reference-25d 路线
@@ -55,7 +84,7 @@ canvas-design/
   SKILL.md  LICENSE.txt  canvas-fonts/
 ```
 
-`painting-studio/versions/` 保留 v3.3、v3.4 的版本快照。
+`painting-studio/versions/` 保留 v3.3、v3.4 的版本快照。品牌资产：`assets/logo.svg`、`assets/logo.png`、`assets/banner.png`、`assets/social-preview.png`（1280×640，可设为 GitHub Social preview）。
 
 ## 许可
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Repo polish — 2026-12-22
+
+- 新增品牌资产：`assets/logo.svg`、`assets/logo.png`、`assets/banner.png`、`assets/social-preview.png`。
+- 新增案例：`examples/pond/`（原图 + 3.4 / 3.5 生成图 + 回执）。
+- README 增加 banner、badges、案例展示与 100% 细节图。
+
 ## v3.5 — 2026-12-22
 
 - 新增 3.5 `reference-25d` 2.5D 参考材质路线：锁定 albedo → height → normals → subtle grazing light → pigment grain。

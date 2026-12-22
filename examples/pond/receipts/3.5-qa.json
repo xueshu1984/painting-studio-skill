@@ -1,0 +1,42 @@
+{
+  "status": "TECHNICAL_PASS",
+  "route": "Create Studio 3.5 2.5D reference-faithful",
+  "source_sha256": "67ad55c0bf650d2b218a2dab123431c206a1d96ff73cef30d1584af9767c146b",
+  "output_sha256": "24b414ca23d152d2e3e07ef93798c43d950fec173589840dec276421b5f00d8f",
+  "height_sha256": "6be856e01ff5dea24e23611a0a2e10ce2cc16530d02e4a132dbc4decf144cab7",
+  "size": [
+    1155,
+    1536
+  ],
+  "changed_fraction": 0.374653,
+  "changed_fraction_over_2_levels": 0.374653,
+  "mean_abs_rgb": 1.831,
+  "p95_abs_rgb": 5.0,
+  "max_abs_rgb": 14.0,
+  "correlation": 0.998755,
+  "lowpass_correlation": 0.999906,
+  "height_stats": {
+    "min": 0,
+    "max": 255,
+    "mean": 126.16,
+    "std": 90.42
+  },
+  "checks": {
+    "size_matches_source": true,
+    "source_hash_valid": true,
+    "output_hash_valid": true,
+    "mean_abs_rgb_ok": true,
+    "p95_abs_rgb_ok": true,
+    "max_abs_rgb_ok": true,
+    "correlation_ok": true,
+    "lowpass_correlation_ok": true,
+    "changed_fraction_ok": true,
+    "height_nonconstant": true,
+    "real_brush_false": true,
+    "token_model_calls_zero": true
+  },
+  "artistic_status": "USER_REVIEW_PENDING",
+  "real_brush": false,
+  "token_model_calls": 0,
+  "actual_token_usage": "unknown"
+}
