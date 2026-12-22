@@ -84,7 +84,7 @@ canvas-design/
   SKILL.md  LICENSE.txt  canvas-fonts/
 ```
 
-`painting-studio/versions/` 保留 v3.3、v3.4 的版本快照。品牌资产：`assets/logo.svg`、`assets/logo.png`、`assets/banner.png`、`assets/social-preview.png`（1280×640，可设为 GitHub Social preview）。
+`painting-studio/versions/` 保留 v3.3、v3.4 的版本快照。品牌资产：`assets/logo.svg`、`assets/logo.png`、`assets/banner.png`、`assets/social-preview.png`（1280×640；GitHub 无 API，请在 Settings → General → Social preview 手动上传）。
 
 ## 许可
 
