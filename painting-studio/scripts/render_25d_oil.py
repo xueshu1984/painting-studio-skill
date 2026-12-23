@@ -22,12 +22,15 @@ parser.add_argument("--config", help="optional JSON parameter overrides")
 args = parser.parse_args()
 params = dict(DEFAULTS)
 if args.config:
-    overrides = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    try:
+        overrides = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        parser.error(f"invalid config: {exc}")
     if not isinstance(overrides, dict):
-        raise ValueError("config must be a JSON object")
+        parser.error("config must be a JSON object")
     unknown = sorted(set(overrides) - set(DEFAULTS))
     if unknown:
-        raise ValueError("unknown config keys: " + ", ".join(unknown))
+        parser.error("unknown config keys: " + ", ".join(unknown))
     params.update(overrides)
 
 
