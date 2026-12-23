@@ -77,7 +77,7 @@ def route(text: str) -> dict[str, Any]:
         raise ValueError("task text cannot be empty")
     # Specific exception routes win over general medium routes.
     for route_id in ("reference-faithful", "reference-25d", "print-pattern",
-                     "line-drawing", "watercolor-ink", "paint", "flat-illustration"):
+                     "watercolor-ink", "line-drawing", "paint", "flat-illustration"):
         spec = ROUTES[route_id]
         hits = [p for p in spec["match"] if _has(source, p)]
         if hits:
@@ -118,6 +118,7 @@ def selftest() -> int:
         "做一个可循环的印花花型": "print-pattern",
         "铅笔素描，强调线条": "line-drawing",
         "透明水彩风景": "watercolor-ink",
+        "ink wash landscape": "watercolor-ink",
         "厚涂油画": "paint",
         "扁平插画": "flat-illustration",
     }
