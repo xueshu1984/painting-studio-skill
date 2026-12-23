@@ -36,7 +36,7 @@ ROUTES = {
     },
     "line-drawing": {
         "mode": "real_brush_line",
-        "match": ("素描", "铅笔", "炭笔", "钢笔", "圆珠笔", "白描", "线稿", "速写", "sketch", "line art", "ink"),
+        "match": ("素描", "铅笔", "炭笔", "钢笔", "圆珠笔", "白描", "线稿", "速写", "sketch", "line art", "ink drawing", "pen and ink"),
         "skill_files": ("references/media-pencil-ink.md", "references/brush-backends.md"),
         "backend": "MyPaint/GIMP line brush",
         "qa": "stroke direction, pressure rhythm, line hierarchy, layer replay",
