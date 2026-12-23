@@ -101,7 +101,7 @@ canvas-design/
 ## 验证命令
 
 - `python painting-studio/scripts/run.py selftest`：核心文件、画笔引擎与通用 QA 冒烟测试。
-- `python painting-studio/scripts/run.py selftest-all`：在核心冒烟测试之外，继续运行 3.4 reference-faithful 与 3.5 reference-25d 路线自测；任一路线失败都会返回非零退出码。
+- `python painting-studio/scripts/run.py selftest-all`：在核心冒烟测试之外，继续运行任务路由、3.4 reference-faithful 与 3.5 reference-25d 路线自测；任一路线失败都会返回非零退出码。
 
 ### 3.5 材质参数覆盖
 
