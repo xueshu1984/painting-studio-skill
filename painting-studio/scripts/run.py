@@ -41,6 +41,7 @@ REQUIRED = [
     "scripts/brush_engine.py", "scripts/reference_analyzer.py",
     "scripts/board_server.py", "scripts/painting_qa.py", "scripts/style_card.py",
     "scripts/run.py", "scripts/demo_lake.py", "scripts/e2e_board.py",
+    "scripts/route_task.py",
     "scripts/local_tools.py", "scripts/brush_backends.py",
     "scripts/mypaint_native.py", "scripts/paint_pipeline.py", "scripts/gimp_backend.py",
     "scripts/krita_backend.py", "scripts/extensions.py", "scripts/accumulate.py", "scripts/stroke_planner.py",
@@ -95,20 +96,66 @@ def cmd_selftest(args):
                         "--selftest", "--out", svg],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     print("  brush_engine:", (r.stdout or r.stderr).strip()[:200])
-    ok = ok and os.path.exists(svg)
+    ok = ok and r.returncode == 0 and os.path.exists(svg)
     print("== QA 检查 ==")
     q = subprocess.run([sys.executable, _p("scripts", "painting_qa.py"), svg,
                         "--workdir", tmp, "--json"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     print("  painting_qa:", (q.stdout or q.stderr).strip()[:400])
-    qa_ok = os.path.exists(os.path.join(tmp, "qa", "report.json"))
+    # A report file alone is not a passing QA result.  painting_qa.py returns
+    # non-zero for NO_RENDER and other hard failures; propagate that signal so
+    # selftest cannot print PASS while the report says fail.
+    qa_ok = q.returncode == 0 and os.path.exists(os.path.join(tmp, "qa", "report.json"))
     ok = ok and qa_ok
     print(f"\nS1 {'PASS' if ok else 'FAIL'} · 自检产物在 {tmp}")
     return 0 if ok else 1
 
 
+def cmd_route(args):
+    """Route a task before loading medium-specific painting instructions."""
+    import route_task
+    result = route_task.route(args.text)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_selftest_all(args):
+    """Run the core smoke test plus every maintained reference route."""
+    commands = [
+        ("core", [sys.executable, _p("scripts", "run.py"), "selftest"]),
+        ("reference-faithful", [sys.executable, _p("scripts", "reference_faithful_run.py"), "selftest"]),
+        ("reference-25d", [sys.executable, _p("scripts", "reference_25d_run.py"), "selftest"]),
+        ("task-router", [sys.executable, _p("scripts", "route_task.py"), "--selftest"]),
+        ("render-evidence", [sys.executable, _p("tests", "test_render_qa.py")]),
+    ]
+    overall = True
+    for name, command in commands:
+        if name == "core" and args.workdir:
+            command += ["--workdir", args.workdir]
+        print(f"== {name} selftest ==")
+        result = subprocess.run(command, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+        output = (result.stdout or result.stderr).strip()
+        if output:
+            print(output)
+        print(f"{name}: {'PASS' if result.returncode == 0 else 'FAIL'}")
+        overall = overall and result.returncode == 0
+    return 0 if overall else 1
+
+
 def _project_dir(slug):
-    return os.path.join("<PROJECTS>", slug)
+    """Return a usable default project path without requiring a placeholder.
+    
+    PAINTING_PROJECTS can point to a shared project root; otherwise keep projects
+    inside the current working directory so the command is portable on Windows,
+    macOS, and Linux.
+    """
+    root = os.environ.get("PAINTING_PROJECTS")
+    if root:
+        root = os.path.expanduser(root)
+    else:
+        root = os.path.join(os.getcwd(), "projects")
+    return os.path.join(root, slug)
 
 
 def cmd_init(args):
@@ -265,7 +312,11 @@ def _guess_workdir():
     if os.path.exists(os.path.join(os.getcwd(), "state.json")) or \
        os.path.exists(os.path.join(os.getcwd(), "artwork.svg")):
         return os.getcwd()
-    base = "<PROJECTS>"
+    base = os.environ.get("PAINTING_PROJECTS")
+    if base:
+        base = os.path.expanduser(base)
+    else:
+        base = os.path.join(os.getcwd(), "projects")
     if not os.path.isdir(base):
         return None
     best, best_t = None, 0
@@ -317,6 +368,10 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("selftest"); s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest)
+    s = sub.add_parser("selftest-all", help="运行核心、3.4 和 3.5 全部自测")
+    s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest_all)
+    s = sub.add_parser("route", help="按媒介和任务类型选择专用绘画路线")
+    s.add_argument("text"); s.set_defaults(fn=cmd_route)
     s = sub.add_parser("init")
     s.add_argument("slug"); s.add_argument("--title"); s.add_argument("--size", default="900x600")
     s.add_argument("--media", default="gouache"); s.add_argument("--ref")

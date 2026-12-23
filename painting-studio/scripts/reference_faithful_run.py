@@ -189,8 +189,14 @@ def cmd_selftest(args) -> int:
     assert a["removed_overlay_pixels"] == 0 and not a["clean_social_overlay"]
     assert a["reference_pixels_used_as_underpainting"]
     assert digest(tmp / "a" / "height.png") == a["height_sha256"]
+
+    # The release gate must exercise the same QA thresholds as the public
+    # qa command, rather than accepting only the looser smoke-test limits.
+    qa_a = cmd_qa(argparse.Namespace(out=str(tmp / "a"), expect="180x240"))
+    qa_b = cmd_qa(argparse.Namespace(out=str(tmp / "b"), expect="180x240"))
+    assert qa_a == 0 and qa_b == 0
     print("REFERENCE_FAITHFUL_SKILL_OK deterministic, source composition locked, "
-          "restrained delta, source overlay preserved, material height")
+          "release QA thresholds passed, source overlay preserved, material height")
     return 0
 
 

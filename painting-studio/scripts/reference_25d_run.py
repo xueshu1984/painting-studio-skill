@@ -68,8 +68,9 @@ def _qa(out: Path) -> dict:
     out = Path(out)
     m = _measure(out)
     receipt = m["receipt"]
+    source_size = m["size"]
     checks = {
-        "size_matches_source": m["size"] == [1155, 1536] and list(receipt.get("size", [])) == [1155, 1536],
+        "size_matches_source": list(receipt.get("size", [])) == source_size,
         "source_hash_valid": receipt.get("source_sha256") == _sha(out / "examples" / "reference.webp"),
         "output_hash_valid": receipt.get("output_sha256") == _sha(out / "painting.png"),
         "mean_abs_rgb_ok": m["mean_abs_rgb"] <= 3.0,
@@ -114,7 +115,10 @@ def cmd_paint(args) -> int:
     dest = out / "examples" / "reference.webp"
     if source.resolve() != dest.resolve():
         shutil.copyfile(source, dest)
-    r = subprocess.run([sys.executable, str(RENDER)], cwd=str(out),
+    render_cmd = [sys.executable, str(RENDER)]
+    if args.config:
+        render_cmd += ["--config", str(Path(args.config).resolve())]
+    r = subprocess.run(render_cmd, cwd=str(out),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         print(r.stderr or r.stdout, file=sys.stderr)
@@ -165,9 +169,27 @@ def cmd_selftest(args) -> int:
     assert ra["output_sha256"] == rb["output_sha256"]
     assert Image.open(outs[0] / "painting.png").size == Image.open(src).size
     assert Image.open(outs[0] / "height.png").size == Image.open(src).size
+    qa_a = _qa(outs[0])
+    qa_b = _qa(outs[1])
+    assert qa_a["status"] == "TECHNICAL_PASS", qa_a
+    assert qa_b["status"] == "TECHNICAL_PASS", qa_b
+    assert qa_a["size"] == [180, 240] and qa_b["size"] == [180, 240]
+
+    # Verify optional material overrides are accepted and recorded in the receipt.
+    config = tmp / "material.json"
+    config.write_text(json.dumps({"blend": 0.10}), encoding="utf-8")
+    configured = tmp / "configured"
+    (configured / "examples").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, configured / "examples" / "reference.webp")
+    rc = subprocess.run([sys.executable, str(RENDER), "--config", str(config)], cwd=str(configured),
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert rc.returncode == 0, rc.stderr
+    configured_receipt = json.loads((configured / "render-receipt.json").read_text(encoding="utf-8"))
+    assert configured_receipt["parameters"]["blend"] == 0.10
+    assert configured_receipt["config_path"] == str(config.resolve())
     assert ra["real_brush"] is False and ra["token_model_calls"] == 0
     assert ra["changed_fraction_over_2_levels"] > 0
-    print("REFERENCE_25D_SKILL_OK deterministic, albedo locked, material relief, receipt valid")
+    print("REFERENCE_25D_SKILL_OK deterministic, albedo locked, material relief, generalized QA valid")
     return 0
 
 
@@ -175,7 +197,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="painting-studio 3.5 reference-25d CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("paint", help="锁定 albedo + 本地 2.5D 材质 pass")
-    p.add_argument("source"); p.add_argument("out"); p.set_defaults(fn=cmd_paint)
+    p.add_argument("source"); p.add_argument("out")
+    p.add_argument("--config", help="可选 JSON 材质参数覆盖；默认参数保持不变")
+    p.set_defaults(fn=cmd_paint)
     p = sub.add_parser("qa", help="技术 QA")
     p.add_argument("out"); p.set_defaults(fn=cmd_qa)
     p = sub.add_parser("selftest", help="小图自测")

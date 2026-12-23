@@ -97,3 +97,28 @@ canvas-design/
 - reference-faithful / reference-25d 路线是**数字模拟**：`real_brush=false`，不是物理油画，也不是原生笔刷。
 - 参考图的水印/覆盖层默认保留，不做未经确认的修补。
 - 实际模型 Token 没有宿主回执时写 `unknown`；本地渲染 `token_model_calls=0`。
+
+## 验证命令
+
+- `python painting-studio/scripts/run.py selftest`：核心文件、画笔引擎与通用 QA 冒烟测试。
+- `python painting-studio/scripts/run.py selftest-all`：在核心冒烟测试之外，继续运行任务路由、3.4 reference-faithful 与 3.5 reference-25d 路线自测；任一路线失败都会返回非零退出码。
+
+### 3.5 材质参数覆盖
+
+3.5 默认仍是固定、可复现的参数。需要适配另一种材质时，可用 JSON 覆盖，并由 `render-receipt.json` 记录实际参数：
+
+```bash
+python painting-studio/scripts/reference_25d_run.py paint reference.webp out --config material.json
+```
+
+未提供配置时，结果与默认路线保持一致；未知配置键会直接报错，避免静默拼写错误。
+
+### 按媒介自动路由
+
+每种画法使用不同的技能契约，不再把所有绘画都当成同一种流程。先运行：
+
+```bash
+python painting-studio/scripts/run.py route "水彩风景，保留湿边和纸纹"
+```
+
+它会返回专用 references、后端和 QA 契约；严格参考忠实、2.5D 材质、印花循环、线稿、水彩水墨、油画水粉和扁平插画分别走不同路线。若一句话同时命中多个契约，会返回 `ambiguous=true`，要求先明确路线，不会静默选择。

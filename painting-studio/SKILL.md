@@ -39,6 +39,17 @@ description: >-
 >
 > **3.5 2.5D 参考材质路线（2026-12-22）**：参考图构图已对、只想加克制的材质起伏时，走 `references/reference-25d.md`。锁定 albedo，只跑一次本地 2.5D 材质 pass（height → normals → subtle grazing light → pigment grain），0 次图像模型调用；同样 `real_brush=false`。
 
+
+## 先路由，再画
+
+不同媒介不是同一套算法。开始任何任务前，先运行任务路由，只加载对应的媒介 references：
+
+```powershell
+python $S\\run.py route "严格忠实复刻这张水彩参考图"
+```
+
+路由会先按参考忠实 / 2.5D 材质 / 印花循环 → 线性媒介 → 水彩水墨 → 油画水粉丙烯 → 扁平插画的顺序检测，但如果多个契约同时命中，返回 ambiguous=true，必须先明确选择，不能静默套用优先级。路由结果给出 skill_files、后端和 QA 契约；不要把水彩的湿边规则、油画的厚度规则、线稿的压力节奏、印花的接缝 QA 混在一起。reference-faithful 与 reference-25d 是 PNG/高度图特例，不套用主路线的真实笔刷 SVG 铁律。
+
 ## 快速开始
 
 ```powershell
