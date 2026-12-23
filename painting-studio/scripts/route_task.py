@@ -1,0 +1,148 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""Task router for painting-studio.
+
+This is routing, not rendering. It chooses a medium-specific contract before
+OpenCode loads the long painting instructions.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from typing import Any
+
+ROUTES = {
+    "reference-faithful": {
+        "mode": "digital_reference_locked",
+        "match": ("严格忠实", "参考忠实", "锁定底稿", "只加笔触", "不要改变原图", "reference-faithful"),
+        "skill_files": ("references/reference-faithful.md",),
+        "backend": "reference_faithful_run.py",
+        "qa": "reference-faithful technical QA + user ROI review",
+    },
+    "reference-25d": {
+        "mode": "digital_material_relief",
+        "match": ("2.5d", "2.5d材质", "材质起伏", "height map", "高度图", "relief"),
+        "skill_files": ("references/reference-25d.md",),
+        "backend": "reference_25d_run.py",
+        "qa": "reference-25d technical QA + user ROI review",
+    },
+    "print-pattern": {
+        "mode": "production_pattern",
+        "match": ("纹样", "花型", "循环", "无缝", "印花", "repeat", "seamless", "textile"),
+        "skill_files": ("references/media-print-deco.md", "references/qa.md"),
+        "backend": "brush_engine.py + pattern/seam QA",
+        "qa": "repeat seam, print color, source fidelity, production proof",
+    },
+    "line-drawing": {
+        "mode": "real_brush_line",
+        "match": ("素描", "铅笔", "炭笔", "钢笔", "圆珠笔", "白描", "线稿", "速写", "sketch", "line art", "ink"),
+        "skill_files": ("references/media-pencil-ink.md", "references/brush-backends.md"),
+        "backend": "MyPaint/GIMP line brush",
+        "qa": "stroke direction, pressure rhythm, line hierarchy, layer replay",
+    },
+    "watercolor-ink": {
+        "mode": "real_brush_transparent",
+        "match": ("水彩", "水墨", "写意", "工笔", "watercolor", "ink wash"),
+        "skill_files": ("references/media-watercolor.md", "references/brush-backends.md"),
+        "backend": "MyPaint/GIMP wet brush",
+        "qa": "wash edges, transparency, paper grain, value structure",
+    },
+    "paint": {
+        "mode": "real_brush_opaque",
+        "match": ("油画", "厚涂", "水粉", "丙烯", "点彩", "oil", "gouache", "acrylic", "impasto", "pointillism"),
+        "skill_files": ("references/media-paint.md", "references/brush-backends.md"),
+        "backend": "MyPaint/GIMP paint brush",
+        "qa": "material hierarchy, stroke rhythm, value/color structure, layer replay",
+    },
+    "flat-illustration": {
+        "mode": "vector_flat",
+        "match": ("扁平插画", "装饰画", "flat illustration", "vector illustration"),
+        "skill_files": ("references/svg-technique.md", "references/workflow.md"),
+        "backend": "brush_engine.py / SVG",
+        "qa": "geometry, palette, hierarchy, SVG structure",
+    },
+}
+
+DEFAULT_ROUTE = "paint"
+
+
+def _has(text: str, phrase: str) -> bool:
+    return phrase.lower() in text.lower()
+
+
+def route(text: str) -> dict[str, Any]:
+    source = text.strip()
+    if not source:
+        raise ValueError("task text cannot be empty")
+    # Specific exception routes win over general medium routes.
+    for route_id in ("reference-faithful", "reference-25d", "print-pattern",
+                     "line-drawing", "watercolor-ink", "paint", "flat-illustration"):
+        spec = ROUTES[route_id]
+        hits = [p for p in spec["match"] if _has(source, p)]
+        if hits:
+            result = {
+                "route": route_id,
+                "mode": spec["mode"],
+                "matched_terms": hits,
+                "skill_files": list(spec["skill_files"]),
+                "backend": spec["backend"],
+                "qa_contract": spec["qa"],
+                "reason": "specific task/medium keywords matched before generic painting fallback",
+                "load_policy": "load only listed skill files first; expand references after analysis",
+            }
+            if route_id == "reference-faithful":
+                result["warning"] = "PNG + height-map route; do not apply real-brush SVG iron rules"
+            elif route_id == "reference-25d":
+                result["warning"] = "digital relief route; real_brush=false and artistic review remains human"
+            elif route_id == "print-pattern":
+                result["warning"] = "faithful retouch and repeat redraw are separate production decisions"
+            return result
+    spec = ROUTES[DEFAULT_ROUTE]
+    return {
+        "route": DEFAULT_ROUTE,
+        "mode": spec["mode"],
+        "matched_terms": [],
+        "skill_files": list(spec["skill_files"]),
+        "backend": spec["backend"],
+        "qa_contract": spec["qa"],
+        "reason": "no specific route keyword; use paint as a conservative default",
+        "load_policy": "ask for medium/reference intent before loading optional routes",
+    }
+
+
+def selftest() -> int:
+    cases = {
+        "严格忠实复刻这张参考图": "reference-faithful",
+        "给这幅蓝莲花增加2.5D材质起伏": "reference-25d",
+        "做一个可循环的印花花型": "print-pattern",
+        "铅笔素描，强调线条": "line-drawing",
+        "透明水彩风景": "watercolor-ink",
+        "厚涂油画": "paint",
+        "扁平插画": "flat-illustration",
+    }
+    for text, expected in cases.items():
+        actual = route(text)["route"]
+        assert actual == expected, (text, expected, actual)
+    print("TASK_ROUTER_OK medium-specific routing and precedence valid")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Route a painting task to a medium-specific skill contract")
+    ap.add_argument("text", nargs="?")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if not args.text:
+        ap.error("provide task text or --selftest")
+    result = route(args.text)
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else
+          f"{result['route']} · {result['backend']} · {result['qa_contract']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
