@@ -126,6 +126,7 @@ def cmd_selftest_all(args):
         ("reference-faithful", [sys.executable, _p("scripts", "reference_faithful_run.py"), "selftest"]),
         ("reference-25d", [sys.executable, _p("scripts", "reference_25d_run.py"), "selftest"]),
         ("task-router", [sys.executable, _p("scripts", "route_task.py"), "--selftest"]),
+        ("render-evidence", [sys.executable, _p("tests", "test_render_qa.py")]),
     ]
     overall = True
     for name, command in commands:
