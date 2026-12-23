@@ -121,4 +121,4 @@ python painting-studio/scripts/reference_25d_run.py paint reference.webp out --c
 python painting-studio/scripts/run.py route "水彩风景，保留湿边和纸纹"
 ```
 
-它会返回专用 references、后端和 QA 契约；严格参考忠实、2.5D 材质、印花循环、线稿、水彩水墨、油画水粉和扁平插画分别走不同路线。若一句话同时命中多个契约，会返回 `ambiguous=true`，要求先明确路线，不会静默选择。
+它会返回专用 references、后端和 QA 契约；严格参考忠实、2.5D 材质、印花循环、线稿、水彩水墨、油画水粉和扁平插画分别走不同路线。明确的参考操作与媒介描述分开：媒介作为 `medium_hints`，并须核实模拟引擎是否适合该媒介。如果交付契约冲突，则返回 `ambiguous=true`，要求先明确路线，不会静默选择。
