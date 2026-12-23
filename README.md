@@ -97,3 +97,8 @@ canvas-design/
 - reference-faithful / reference-25d 路线是**数字模拟**：`real_brush=false`，不是物理油画，也不是原生笔刷。
 - 参考图的水印/覆盖层默认保留，不做未经确认的修补。
 - 实际模型 Token 没有宿主回执时写 `unknown`；本地渲染 `token_model_calls=0`。
+
+## 验证命令
+
+- `python painting-studio/scripts/run.py selftest`：核心文件、画笔引擎与通用 QA 冒烟测试。
+- `python painting-studio/scripts/run.py selftest-all`：在核心冒烟测试之外，继续运行 3.4 reference-faithful 与 3.5 reference-25d 路线自测；任一路线失败都会返回非零退出码。
