@@ -75,40 +75,61 @@ def route(text: str) -> dict[str, Any]:
     source = text.strip()
     if not source:
         raise ValueError("task text cannot be empty")
-    # Specific exception routes win over general medium routes.
-    for route_id in ("reference-faithful", "reference-25d", "print-pattern",
-                     "watercolor-ink", "line-drawing", "paint", "flat-illustration"):
+
+    ordered = ("reference-faithful", "reference-25d", "print-pattern",
+               "watercolor-ink", "line-drawing", "paint", "flat-illustration")
+    matches = []
+    for route_id in ordered:
         spec = ROUTES[route_id]
         hits = [p for p in spec["match"] if _has(source, p)]
         if hits:
-            result = {
-                "route": route_id,
-                "mode": spec["mode"],
-                "matched_terms": hits,
-                "skill_files": list(spec["skill_files"]),
-                "backend": spec["backend"],
-                "qa_contract": spec["qa"],
-                "reason": "specific task/medium keywords matched before generic painting fallback",
-                "load_policy": "load only listed skill files first; expand references after analysis",
-            }
-            if route_id == "reference-faithful":
-                result["warning"] = "PNG + height-map route; do not apply real-brush SVG iron rules"
-            elif route_id == "reference-25d":
-                result["warning"] = "digital relief route; real_brush=false and artistic review remains human"
-            elif route_id == "print-pattern":
-                result["warning"] = "faithful retouch and repeat redraw are separate production decisions"
-            return result
-    spec = ROUTES[DEFAULT_ROUTE]
-    return {
-        "route": DEFAULT_ROUTE,
+            matches.append((route_id, spec, hits))
+
+    if not matches:
+        spec = ROUTES[DEFAULT_ROUTE]
+        return {
+            "route": DEFAULT_ROUTE,
+            "mode": spec["mode"],
+            "matched_terms": [],
+            "ambiguous": False,
+            "skill_files": list(spec["skill_files"]),
+            "backend": spec["backend"],
+            "qa_contract": spec["qa"],
+            "reason": "no specific route keyword; use paint as a conservative default",
+            "load_policy": "ask for medium/reference intent before loading optional routes",
+        }
+
+    if len(matches) > 1:
+        return {
+            "route": "ambiguous",
+            "ambiguous": True,
+            "candidates": [route_id for route_id, _, _ in matches],
+            "matched_terms": {route_id: hits for route_id, _, hits in matches},
+            "preferred_by_precedence": matches[0][0],
+            "reason": "multiple painting contracts matched; do not silently choose one",
+            "required_decision": "choose one route explicitly before loading references or rendering",
+            "load_policy": "load no route-specific skill until the ambiguity is resolved",
+        }
+
+    route_id, spec, hits = matches[0]
+    result = {
+        "route": route_id,
         "mode": spec["mode"],
-        "matched_terms": [],
+        "matched_terms": hits,
+        "ambiguous": False,
         "skill_files": list(spec["skill_files"]),
         "backend": spec["backend"],
         "qa_contract": spec["qa"],
-        "reason": "no specific route keyword; use paint as a conservative default",
-        "load_policy": "ask for medium/reference intent before loading optional routes",
+        "reason": "specific task/medium keywords matched",
+        "load_policy": "load only listed skill files first; expand references after analysis",
     }
+    if route_id == "reference-faithful":
+        result["warning"] = "PNG + height-map route; do not apply real-brush SVG iron rules"
+    elif route_id == "reference-25d":
+        result["warning"] = "digital relief route; real_brush=false and artistic review remains human"
+    elif route_id == "print-pattern":
+        result["warning"] = "faithful retouch and repeat redraw are separate production decisions"
+    return result
 
 
 def selftest() -> int:
@@ -125,7 +146,20 @@ def selftest() -> int:
     for text, expected in cases.items():
         actual = route(text)["route"]
         assert actual == expected, (text, expected, actual)
-    print("TASK_ROUTER_OK medium-specific routing and precedence valid")
+        assert route(text)["ambiguous"] is False
+
+    conflicts = {
+        "水彩线稿": {"watercolor-ink", "line-drawing"},
+        "油画印花": {"print-pattern", "paint"},
+        "参考忠实 2.5D": {"reference-faithful", "reference-25d"},
+    }
+    for text, expected in conflicts.items():
+        result = route(text)
+        assert result["route"] == "ambiguous" and result["ambiguous"] is True
+        assert set(result["candidates"]) == expected, (text, result)
+        assert result["required_decision"]
+
+    print("TASK_ROUTER_OK medium-specific routing, precedence, and ambiguity guard valid")
     return 0
 
 
