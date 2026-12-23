@@ -41,6 +41,7 @@ REQUIRED = [
     "scripts/brush_engine.py", "scripts/reference_analyzer.py",
     "scripts/board_server.py", "scripts/painting_qa.py", "scripts/style_card.py",
     "scripts/run.py", "scripts/demo_lake.py", "scripts/e2e_board.py",
+    "scripts/route_task.py",
     "scripts/local_tools.py", "scripts/brush_backends.py",
     "scripts/mypaint_native.py", "scripts/paint_pipeline.py", "scripts/gimp_backend.py",
     "scripts/krita_backend.py", "scripts/extensions.py", "scripts/accumulate.py", "scripts/stroke_planner.py",
@@ -108,6 +109,14 @@ def cmd_selftest(args):
     ok = ok and qa_ok
     print(f"\nS1 {'PASS' if ok else 'FAIL'} · 自检产物在 {tmp}")
     return 0 if ok else 1
+
+
+def cmd_route(args):
+    """Route a task before loading medium-specific painting instructions."""
+    import route_task
+    result = route_task.route(args.text)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_selftest_all(args):
@@ -359,6 +368,8 @@ def main():
     s = sub.add_parser("selftest"); s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest)
     s = sub.add_parser("selftest-all", help="运行核心、3.4 和 3.5 全部自测")
     s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest_all)
+    s = sub.add_parser("route", help="按媒介和任务类型选择专用绘画路线")
+    s.add_argument("text"); s.set_defaults(fn=cmd_route)
     s = sub.add_parser("init")
     s.add_argument("slug"); s.add_argument("--title"); s.add_argument("--size", default="900x600")
     s.add_argument("--media", default="gouache"); s.add_argument("--ref")
