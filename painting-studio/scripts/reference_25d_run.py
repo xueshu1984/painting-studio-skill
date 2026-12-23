@@ -115,7 +115,10 @@ def cmd_paint(args) -> int:
     dest = out / "examples" / "reference.webp"
     if source.resolve() != dest.resolve():
         shutil.copyfile(source, dest)
-    r = subprocess.run([sys.executable, str(RENDER)], cwd=str(out),
+    render_cmd = [sys.executable, str(RENDER)]
+    if args.config:
+        render_cmd += ["--config", str(Path(args.config).resolve())]
+    r = subprocess.run(render_cmd, cwd=str(out),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         print(r.stderr or r.stdout, file=sys.stderr)
@@ -181,7 +184,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="painting-studio 3.5 reference-25d CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("paint", help="锁定 albedo + 本地 2.5D 材质 pass")
-    p.add_argument("source"); p.add_argument("out"); p.set_defaults(fn=cmd_paint)
+    p.add_argument("source"); p.add_argument("out")
+    p.add_argument("--config", help="可选 JSON 材质参数覆盖；默认参数保持不变")
+    p.set_defaults(fn=cmd_paint)
     p = sub.add_parser("qa", help="技术 QA")
     p.add_argument("out"); p.set_defaults(fn=cmd_qa)
     p = sub.add_parser("selftest", help="小图自测")
