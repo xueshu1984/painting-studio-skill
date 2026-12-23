@@ -137,10 +137,13 @@ def luminance_report(svg, workdir):
         # 兜底：直接用 Chrome 命令行截图
         try:
             import shutil
-            chrome = next((c for c in (
+            candidates = (
                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
-                if os.path.exists(c)), None)
+                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                shutil.which("chromium"), shutil.which("chromium-browser"),
+                shutil.which("google-chrome"), shutil.which("microsoft-edge"),
+            )
+            chrome = next((c for c in candidates if c and os.path.exists(c)), None)
             if chrome:
                 subprocess.run([chrome, "--headless=new", "--disable-gpu",
                                 f"--screenshot={png}", "--window-size=1200,900",
