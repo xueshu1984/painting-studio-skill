@@ -110,6 +110,28 @@ def cmd_selftest(args):
     return 0 if ok else 1
 
 
+def cmd_selftest_all(args):
+    """Run the core smoke test plus every maintained reference route."""
+    commands = [
+        ("core", [sys.executable, _p("scripts", "run.py"), "selftest"]),
+        ("reference-faithful", [sys.executable, _p("scripts", "reference_faithful_run.py"), "selftest"]),
+        ("reference-25d", [sys.executable, _p("scripts", "reference_25d_run.py"), "selftest"]),
+    ]
+    overall = True
+    for name, command in commands:
+        if name == "core" and args.workdir:
+            command += ["--workdir", args.workdir]
+        print(f"== {name} selftest ==")
+        result = subprocess.run(command, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+        output = (result.stdout or result.stderr).strip()
+        if output:
+            print(output)
+        print(f"{name}: {'PASS' if result.returncode == 0 else 'FAIL'}")
+        overall = overall and result.returncode == 0
+    return 0 if overall else 1
+
+
 def _project_dir(slug):
     """Return a usable default project path without requiring a placeholder.
     
@@ -335,6 +357,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("selftest"); s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest)
+    s = sub.add_parser("selftest-all", help="运行核心、3.4 和 3.5 全部自测")
+    s.add_argument("--workdir"); s.set_defaults(fn=cmd_selftest_all)
     s = sub.add_parser("init")
     s.add_argument("slug"); s.add_argument("--title"); s.add_argument("--size", default="900x600")
     s.add_argument("--media", default="gouache"); s.add_argument("--ref")
