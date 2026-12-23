@@ -124,48 +124,62 @@ def luminance_report(svg, workdir):
     """渲染后用 Pillow 量明度分布与色板——这是"是不是一团灰"的唯一客观依据。"""
     png = os.path.join(workdir, "qa", "render.png")
     os.makedirs(os.path.dirname(png), exist_ok=True)
+    import shutil
+    import tempfile
+    from PIL import Image
+    from pathlib import Path
+
+    # Never treat a previous QA image as evidence of a current render.
+    # Each attempt writes a unique candidate, then promotes it only after
+    # a successful exit and a complete PNG decode.
+    if os.path.exists(png):
+        os.unlink(png)
     rendered = False
+    renderer = None
+
+    def attempt(name, command, timeout):
+        nonlocal renderer
+        try:
+            with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(png))) as td:
+                candidate = os.path.join(td, "candidate.png")
+                result = subprocess.run(command(candidate), capture_output=True, timeout=timeout)
+                if result.returncode != 0 or not os.path.isfile(candidate):
+                    return False
+                with Image.open(candidate) as image:
+                    if image.format != "PNG" or min(image.size) <= 0:
+                        return False
+                    image.load()
+                os.replace(candidate, png)
+                renderer = name
+                return True
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return False
+
     if os.path.exists(VECTOR_RENDER):
-        try:
-            p = subprocess.run([sys.executable, VECTOR_RENDER, svg, "--out", png],
-                               capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=300)
-            rendered = os.path.exists(png)
-        except Exception:
-            rendered = False
+        rendered = attempt("vector-draw", lambda target:
+            [sys.executable, VECTOR_RENDER, svg, "--out", target], 300)
     if not rendered:
-        # 第二回退：Inkscape 可直接渲染 SVG，适合无浏览器的 CI/云环境。
-        try:
-            import shutil
-            inkscape = next((p for p in (
-                shutil.which("inkscape"),
-                r"C:\\Program Files\\Inkscape\\bin\\inkscape.exe",
-            ) if p and os.path.exists(p)), None)
-            if inkscape:
-                subprocess.run([inkscape, svg, "--export-filename", png],
-                               capture_output=True, timeout=300)
-                rendered = os.path.exists(png)
-        except Exception:
-            rendered = False
+        inkscape = next((p for p in (
+            shutil.which("inkscape"),
+            r"C:\Program Files\Inkscape\bin\inkscape.exe",
+        ) if p and os.path.exists(p)), None)
+        if inkscape:
+            rendered = attempt("inkscape", lambda target:
+                [inkscape, svg, "--export-filename", target], 300)
     if not rendered:
-        # 兜底：直接用 Chrome 命令行截图
-        try:
-            import shutil
-            candidates = (
-                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                shutil.which("chromium"), shutil.which("chromium-browser"),
-                shutil.which("google-chrome"), shutil.which("microsoft-edge"),
-            )
-            chrome = next((c for c in candidates if c and os.path.exists(c)), None)
-            if chrome:
-                subprocess.run([chrome, "--headless=new", "--disable-gpu",
-                                f"--screenshot={png}", "--window-size=1200,900",
-                                "file:///" + os.path.abspath(svg).replace("\\", "/")],
-                               capture_output=True, timeout=180)
-                rendered = os.path.exists(png)
-        except Exception:
-            rendered = False
+        candidates = (
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            shutil.which("chromium"), shutil.which("chromium-browser"),
+            shutil.which("google-chrome"), shutil.which("microsoft-edge"),
+        )
+        for chrome in dict.fromkeys(p for p in candidates if p and os.path.exists(p)):
+            rendered = attempt(os.path.basename(chrome), lambda target:
+                [chrome, "--headless=new", "--disable-gpu",
+                 f"--screenshot={target}", "--window-size=1200,900",
+                 Path(svg).resolve().as_uri()], 180)
+            if rendered:
+                break
     if not rendered:
         return dict(rendered=False, note="渲染失败：QA 里的明度/色板指标未验证（不许当通过）")
     try:
@@ -178,7 +192,7 @@ def luminance_report(svg, workdir):
         cnt = np.bincount(np.array(q).ravel(), minlength=8)
         order = np.argsort(-cnt)
         palette = [dict(hex="#%02X%02X%02X" % tuple(pal[i * 3:i * 3 + 3]),
-                        ratio=round(float(cnt[i] / cnt.sum()), 3)) for i in order[:6]]
+                        ratio=round(float(cnt[i] / cnt.sum()), 3)) for i in order if cnt[i] > 0][:6]
         # 五大调子按「从亮到暗」排列：高光 → 亮部 → 中间调 → 暗部 → 深暗。
         # np.histogram 要求 bins 递增，故先升序分档再反转结果；
         # 之前直接给降序 bins 会抛 ValueError，导致明度指标整块缺失。
@@ -189,7 +203,7 @@ def luminance_report(svg, workdir):
         # 主导色：单色占比对「渐变风景」不公平——天空会裂成 3-4 个近似色。
         # 改用「前三色合计」衡量色彩统一度：≥0.50 说明有统一色调，不是花。
         top3 = sum(p["ratio"] for p in palette[:3]) if palette else 0.0
-        return dict(rendered=True, png=png, size=list(im.size),
+        return dict(rendered=True, png=png, renderer=renderer, size=list(im.size),
                     five_tones=[round(float(v), 3) for v in h],
                     mean=round(float(g.mean()), 1), std=round(float(g.std()), 1),
                     dead_black=round(float((g < 15).mean()), 4),
