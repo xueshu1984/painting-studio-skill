@@ -4,6 +4,7 @@
 - 修复 3.5 QA 的固定尺寸假设，并让 3.5 selftest 实际执行 QA。
 - 新增 `run.py selftest-all`，统一执行核心、3.4、3.5 自测。
 - 让 3.4 selftest 复用正式 `cmd_qa()` 发布门槛，避免宽松自测假通过。
+- 3.5 渲染器支持可选 JSON 材质参数覆盖，并将实际参数写入 `render-receipt.json`；默认参数保持不变。
 # Changelog
 
 ## Repo polish — 2026-12-22
