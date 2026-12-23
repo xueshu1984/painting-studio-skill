@@ -102,3 +102,13 @@ canvas-design/
 
 - `python painting-studio/scripts/run.py selftest`：核心文件、画笔引擎与通用 QA 冒烟测试。
 - `python painting-studio/scripts/run.py selftest-all`：在核心冒烟测试之外，继续运行 3.4 reference-faithful 与 3.5 reference-25d 路线自测；任一路线失败都会返回非零退出码。
+
+### 3.5 材质参数覆盖
+
+3.5 默认仍是固定、可复现的参数。需要适配另一种材质时，可用 JSON 覆盖，并由 `render-receipt.json` 记录实际参数：
+
+```bash
+python painting-studio/scripts/reference_25d_run.py paint reference.webp out --config material.json
+```
+
+未提供配置时，结果与默认路线保持一致；未知配置键会直接报错，避免静默拼写错误。
