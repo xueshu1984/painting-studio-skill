@@ -134,6 +134,20 @@ def luminance_report(svg, workdir):
         except Exception:
             rendered = False
     if not rendered:
+        # 第二回退：Inkscape 可直接渲染 SVG，适合无浏览器的 CI/云环境。
+        try:
+            import shutil
+            inkscape = next((p for p in (
+                shutil.which("inkscape"),
+                r"C:\\Program Files\\Inkscape\\bin\\inkscape.exe",
+            ) if p and os.path.exists(p)), None)
+            if inkscape:
+                subprocess.run([inkscape, svg, "--export-filename", png],
+                               capture_output=True, timeout=300)
+                rendered = os.path.exists(png)
+        except Exception:
+            rendered = False
+    if not rendered:
         # 兜底：直接用 Chrome 命令行截图
         try:
             import shutil
