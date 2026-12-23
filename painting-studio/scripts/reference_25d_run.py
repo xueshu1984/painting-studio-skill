@@ -174,6 +174,19 @@ def cmd_selftest(args) -> int:
     assert qa_a["status"] == "TECHNICAL_PASS", qa_a
     assert qa_b["status"] == "TECHNICAL_PASS", qa_b
     assert qa_a["size"] == [180, 240] and qa_b["size"] == [180, 240]
+
+    # Verify optional material overrides are accepted and recorded in the receipt.
+    config = tmp / "material.json"
+    config.write_text(json.dumps({"blend": 0.10}), encoding="utf-8")
+    configured = tmp / "configured"
+    (configured / "examples").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, configured / "examples" / "reference.webp")
+    rc = subprocess.run([sys.executable, str(RENDER), "--config", str(config)], cwd=str(configured),
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert rc.returncode == 0, rc.stderr
+    configured_receipt = json.loads((configured / "render-receipt.json").read_text(encoding="utf-8"))
+    assert configured_receipt["parameters"]["blend"] == 0.10
+    assert configured_receipt["config_path"] == str(config.resolve())
     assert ra["real_brush"] is False and ra["token_model_calls"] == 0
     assert ra["changed_fraction_over_2_levels"] > 0
     print("REFERENCE_25D_SKILL_OK deterministic, albedo locked, material relief, generalized QA valid")
