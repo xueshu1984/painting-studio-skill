@@ -95,13 +95,16 @@ def cmd_selftest(args):
                         "--selftest", "--out", svg],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     print("  brush_engine:", (r.stdout or r.stderr).strip()[:200])
-    ok = ok and os.path.exists(svg)
+    ok = ok and r.returncode == 0 and os.path.exists(svg)
     print("== QA 检查 ==")
     q = subprocess.run([sys.executable, _p("scripts", "painting_qa.py"), svg,
                         "--workdir", tmp, "--json"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     print("  painting_qa:", (q.stdout or q.stderr).strip()[:400])
-    qa_ok = os.path.exists(os.path.join(tmp, "qa", "report.json"))
+    # A report file alone is not a passing QA result.  painting_qa.py returns
+    # non-zero for NO_RENDER and other hard failures; propagate that signal so
+    # selftest cannot print PASS while the report says fail.
+    qa_ok = q.returncode == 0 and os.path.exists(os.path.join(tmp, "qa", "report.json"))
     ok = ok and qa_ok
     print(f"\nS1 {'PASS' if ok else 'FAIL'} · 自检产物在 {tmp}")
     return 0 if ok else 1
