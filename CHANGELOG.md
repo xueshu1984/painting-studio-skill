@@ -1,3 +1,9 @@
+
+## Maintenance — 2026-12-23
+
+- 修复 3.5 QA 的固定尺寸假设，并让 3.5 selftest 实际执行 QA。
+- 新增 `run.py selftest-all`，统一执行核心、3.4、3.5 自测。
+- 让 3.4 selftest 复用正式 `cmd_qa()` 发布门槛，避免宽松自测假通过。
 # Changelog
 
 ## Repo polish — 2026-12-22
@@ -10,7 +16,7 @@
 
 - 新增 3.5 `reference-25d` 2.5D 参考材质路线：锁定 albedo → height → normals → subtle grazing light → pigment grain。
 - 新增 `references/reference-25d.md`、`scripts/render_25d_oil.py`、`scripts/reference_25d_run.py`。
-- `scripts/run.py` 增加 `reference-25d` 转接子命令与 selftest 文件清单。
+- `scripts/run.py` 增加 `reference-25d` 转接子命令；核心 `selftest` 仅检查路线文件清单，完整路线执行请使用 `selftest-all`。
 - 保留 v3.4 快照：`versions/3.4/`。
 
 ## v3.4 — 2026-12-22
