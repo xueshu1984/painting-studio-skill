@@ -68,8 +68,9 @@ def _qa(out: Path) -> dict:
     out = Path(out)
     m = _measure(out)
     receipt = m["receipt"]
+    source_size = m["size"]
     checks = {
-        "size_matches_source": m["size"] == [1155, 1536] and list(receipt.get("size", [])) == [1155, 1536],
+        "size_matches_source": list(receipt.get("size", [])) == source_size,
         "source_hash_valid": receipt.get("source_sha256") == _sha(out / "examples" / "reference.webp"),
         "output_hash_valid": receipt.get("output_sha256") == _sha(out / "painting.png"),
         "mean_abs_rgb_ok": m["mean_abs_rgb"] <= 3.0,
@@ -165,9 +166,14 @@ def cmd_selftest(args) -> int:
     assert ra["output_sha256"] == rb["output_sha256"]
     assert Image.open(outs[0] / "painting.png").size == Image.open(src).size
     assert Image.open(outs[0] / "height.png").size == Image.open(src).size
+    qa_a = _qa(outs[0])
+    qa_b = _qa(outs[1])
+    assert qa_a["status"] == "TECHNICAL_PASS", qa_a
+    assert qa_b["status"] == "TECHNICAL_PASS", qa_b
+    assert qa_a["size"] == [180, 240] and qa_b["size"] == [180, 240]
     assert ra["real_brush"] is False and ra["token_model_calls"] == 0
     assert ra["changed_fraction_over_2_levels"] > 0
-    print("REFERENCE_25D_SKILL_OK deterministic, albedo locked, material relief, receipt valid")
+    print("REFERENCE_25D_SKILL_OK deterministic, albedo locked, material relief, generalized QA valid")
     return 0
 
 
