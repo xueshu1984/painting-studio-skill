@@ -108,7 +108,18 @@ def cmd_selftest(args):
 
 
 def _project_dir(slug):
-    return os.path.join("<PROJECTS>", slug)
+    """Return a usable default project path without requiring a placeholder.
+    
+    PAINTING_PROJECTS can point to a shared project root; otherwise keep projects
+    inside the current working directory so the command is portable on Windows,
+    macOS, and Linux.
+    """
+    root = os.environ.get("PAINTING_PROJECTS")
+    if root:
+        root = os.path.expanduser(root)
+    else:
+        root = os.path.join(os.getcwd(), "projects")
+    return os.path.join(root, slug)
 
 
 def cmd_init(args):
@@ -265,7 +276,11 @@ def _guess_workdir():
     if os.path.exists(os.path.join(os.getcwd(), "state.json")) or \
        os.path.exists(os.path.join(os.getcwd(), "artwork.svg")):
         return os.getcwd()
-    base = "<PROJECTS>"
+    base = os.environ.get("PAINTING_PROJECTS")
+    if base:
+        base = os.path.expanduser(base)
+    else:
+        base = os.path.join(os.getcwd(), "projects")
     if not os.path.isdir(base):
         return None
     best, best_t = None, 0
