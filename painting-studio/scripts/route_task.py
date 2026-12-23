@@ -68,7 +68,10 @@ DEFAULT_ROUTE = "paint"
 
 
 def _has(text: str, phrase: str) -> bool:
-    return phrase.lower() in text.lower()
+    if phrase.isascii():
+        return re.search(r"(?<![A-Za-z0-9])" + re.escape(phrase) + r"(?![A-Za-z0-9])",
+                         text, re.IGNORECASE) is not None
+    return phrase.casefold() in text.casefold()
 
 
 def route(text: str) -> dict[str, Any]:
@@ -99,6 +102,16 @@ def route(text: str) -> dict[str, Any]:
             "load_policy": "ask for medium/reference intent before loading optional routes",
         }
 
+    # Explicit reference operations describe the requested deliverable;
+    # a medium keyword may describe the source, not a second operation.
+    # Pattern production and two competing reference operations stay ambiguous.
+    operation_ids = {"reference-faithful", "reference-25d"}
+    operations = [m for m in matches if m[0] in operation_ids]
+    medium_hints = {}
+    if len(operations) == 1 and not any(m[0] == "print-pattern" for m in matches):
+        medium_hints = {m[0]: m[2] for m in matches if m[0] not in operation_ids}
+        matches = operations
+
     if len(matches) > 1:
         return {
             "route": "ambiguous",
@@ -116,6 +129,7 @@ def route(text: str) -> dict[str, Any]:
         "route": route_id,
         "mode": spec["mode"],
         "matched_terms": hits,
+        "medium_hints": medium_hints,
         "ambiguous": False,
         "skill_files": list(spec["skill_files"]),
         "backend": spec["backend"],
@@ -124,9 +138,9 @@ def route(text: str) -> dict[str, Any]:
         "load_policy": "load only listed skill files first; expand references after analysis",
     }
     if route_id == "reference-faithful":
-        result["warning"] = "PNG + height-map route; do not apply real-brush SVG iron rules"
+        result["warning"] = "PNG + height-map route; do not apply real-brush SVG iron rules. Current digital brush simulation models oil-like marks; verify medium fit before rendering."
     elif route_id == "reference-25d":
-        result["warning"] = "digital relief route; real_brush=false and artistic review remains human"
+        result["warning"] = "digital oil-like relief route; real_brush=false; verify medium fit, artistic review remains human"
     elif route_id == "print-pattern":
         result["warning"] = "faithful retouch and repeat redraw are separate production decisions"
     return result
@@ -135,6 +149,8 @@ def route(text: str) -> dict[str, Any]:
 def selftest() -> int:
     cases = {
         "严格忠实复刻这张参考图": "reference-faithful",
+        "严格忠实复刻这张水彩参考图": "reference-faithful",
+        "给这张油画照片加 2.5D 材质，构图不变": "reference-25d",
         "给这幅蓝莲花增加2.5D材质起伏": "reference-25d",
         "做一个可循环的印花花型": "print-pattern",
         "铅笔素描，强调线条": "line-drawing",
@@ -148,6 +164,8 @@ def selftest() -> int:
         assert actual == expected, (text, expected, actual)
         assert route(text)["ambiguous"] is False
 
+    assert route("严格忠实复刻这张水彩参考图")["medium_hints"] == {"watercolor-ink": ["水彩"]}
+    assert route("foil illustration")["matched_terms"] == []
     conflicts = {
         "水彩线稿": {"watercolor-ink", "line-drawing"},
         "油画印花": {"print-pattern", "paint"},
@@ -174,8 +192,12 @@ def main() -> int:
     if not args.text:
         ap.error("provide task text or --selftest")
     result = route(args.text)
-    print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else
-          f"{result['route']} · {result['backend']} · {result['qa_contract']}")
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif result["ambiguous"]:
+        print("ambiguous: " + ", ".join(result["candidates"]))
+    else:
+        print(f"{result['route']} · {result['backend']} · {result['qa_contract']}")
     return 0
 
 
