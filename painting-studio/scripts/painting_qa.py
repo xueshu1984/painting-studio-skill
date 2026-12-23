@@ -400,7 +400,12 @@ def write_html(report, path):
                      for l in st["layers"])
     pal = "".join(f"<span class='sw' style='background:{p['hex']}' title=\"{p['hex']} "
                   f"{p['ratio']*100:.0f}%\"></span>" for p in (lum.get("palette") or []))
-    tones = lum.get("five_tones") or []
+    # Rendering can fail before five-tone analysis is available.  The HTML
+    # report must still be writable so the real QA failure is visible rather
+    # than being replaced by an IndexError in the reporter itself.
+    tones = list(lum.get("five_tones") or [])
+    tones += [0.0] * (5 - len(tones))
+    tones = tones[:5]
     bar = "".join(f"<span style='flex:{max(0.01,v)};background:{c}'></span>"
                   for v, c in zip(tones, ["#f7f3e8", "#d8cdb6", "#9a8f7c", "#5c5449", "#241f1a"]))
     html = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
